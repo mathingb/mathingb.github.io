@@ -99,6 +99,7 @@ h1{margin:0 0 6px}p.sub{color:var(--mut);margin:0 0 18px}
   </form>
 </div>
 
+<script src="site-status.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let mode = 'mix', level = 2, score = 0, streak = 0, right = 0, total = 0, left = 60, ans, timer;
@@ -165,8 +166,11 @@ $('levels').onclick = e => { if (!e.target.dataset.l) return; level = +e.target.
 
 // login
 let down = false;
-try { down = localStorage.getItem('popcorn-shutdown') === '1'; } catch (e) {}
-if (down) { ['start', 'play', 'end'].forEach(s => $(s).hidden = true); $('down').hidden = false; }
+watchSite(d => {
+  if (d === down) return;
+  down = d; clearInterval(timer);
+  show(down ? 'none' : 'start'); $('down').hidden = !down;
+});
 const openM = () => { $('modal').hidden = false; $('err').textContent = ''; $('u').value = $('p').value = ''; $('u').focus(); };
 $('open').onclick = openM; $('teacher').onclick = openM; $('cancel').onclick = () => $('modal').hidden = true;
 $('modal').onclick = e => { if (e.target === $('modal')) $('modal').hidden = true; };

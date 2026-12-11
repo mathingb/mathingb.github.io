@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Popcorn</title>
-<script>try{if(localStorage.getItem('popcorn-shutdown')==='1'||sessionStorage.getItem('popcorn-in')!=='1')location.replace('index.html')}catch(e){location.replace('index.html')}</script>
+<script>try{if(sessionStorage.getItem('popcorn-in')!=='1')location.replace('index.html')}catch(e){location.replace('index.html')}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -35,6 +35,8 @@
   <button id="restart" class="play">Restart</button>
 </main>
 
+<script src="site-status.js"></script>
+<script>watchSite(function(down){if(down)location.replace("index.html")})</script>
 <script src="games.js"></script>
 <script src="app.js"></script>
 <script>document.getElementById("logout").onclick=function(e){e.preventDefault();sessionStorage.removeItem("popcorn-in");location.href="index.html"}</script>

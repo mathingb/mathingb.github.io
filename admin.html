@@ -39,7 +39,14 @@
       <span id="site-state"></span>
       <button class="play danger" id="site-toggle" style="margin:0"></button>
     </div>
-    <p class="msg">When the site is shut down, visitors see a maintenance message and cannot open the games. Admin login still works.</p>
+    <p class="msg" id="site-msg"></p>
+    <div class="row">
+      <input type="password" id="gh-key" placeholder="GitHub key" autocomplete="off">
+      <button class="chip" id="gh-save">Save key</button>
+      <button class="chip" id="gh-forget">Forget key</button>
+    </div>
+    <p class="msg" id="gh-msg"></p>
+    <p class="msg">This shuts the site down for everyone. Visitors see a maintenance message and cannot open the games. Changes take about a minute. The key stays in this browser only; never share it.</p>
   </section>
 
   <section>
@@ -75,6 +82,7 @@
 </main>
 
 <script src="games.js"></script>
-<script src="admin.js"></script>
+<script src="site-status.js"></script>
+<script src="admin.js?v=3"></script>
 </body>
 </html>
