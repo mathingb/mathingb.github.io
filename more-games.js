@@ -18,7 +18,7 @@ const canvasGame = make => ({ cv, g, setScore, over }) => {
     rect(x, y, w, h, color) { g.fillStyle = color; g.fillRect(x, y, w, h); },
     line(a, b, c, d, color, w = 2) { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
   };
-  const begin = () => { done = false; shown = 0; setScore(0); game = make(api); };
+  const begin = () => { if (game && game.stop) game.stop(); done = false; shown = 0; setScore(0); game = make(api); };
   const again = () => { if (done && Date.now() - doneAt > 600) { begin(); return true; } return done; };
   const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
   const kd = e => {
@@ -47,7 +47,7 @@ const canvasGame = make => ({ cv, g, setScore, over }) => {
   };
   raf = requestAnimationFrame(loop);
   return () => {
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(raf); if (game && game.stop) game.stop();
     removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', clear);
     cv.removeEventListener('pointerdown', pd); removeEventListener('pointermove', pm); removeEventListener('pointerup', pu); removeEventListener('pointercancel', pu);
   };
