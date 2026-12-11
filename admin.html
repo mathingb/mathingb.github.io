@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Popcorn Admin</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{padding-top:30px}
+  h1{font-weight:400;margin:0 0 4px}
+  section{border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:18px 0}
+  section h2{margin:0 0 10px;font-size:1.1rem;font-weight:500}
+  table{width:100%;border-collapse:collapse}
+  td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:.95rem}
+  input[type=text],input[type=password],select{padding:8px 12px;border:1px solid var(--line);border-radius:6px;font:inherit}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .danger{background:#d93025}.danger:hover{background:#b3261e}
+  .msg{color:var(--mut);font-size:.9rem;min-height:1.2em}
+  .tbl{overflow-x:auto}
+</style>
+</head>
+<body>
+<main id="gate">
+  <h1>🔒 Popcorn Admin</h1>
+  <p id="gatemsg" class="howto"></p>
+  <div class="row"><input type="password" id="pw" placeholder="Password"><button class="play" id="login" style="margin:0">Enter</button></div>
+  <p class="msg" id="err"></p>
+  <p class="howto">Note: this is a static site, so the password only keeps casual visitors out — it is not real security. Settings live in this browser.</p>
+</main>
+
+<main id="panel" hidden>
+  <div class="bar"><h1 style="flex:1">Popcorn Admin</h1>
+    <a class="chip" href="games.html" style="text-decoration:none">View site ↗</a>
+    <button class="chip" id="logout">Log out</button></div>
+
+  <section>
+    <h2>Site status</h2>
+    <div class="row">
+      <span id="site-state"></span>
+      <button class="play danger" id="site-toggle" style="margin:0"></button>
+    </div>
+    <p class="msg">When the site is shut down, visitors see a maintenance message and cannot open the games. Admin login still works.</p>
+  </section>
+
+  <section>
+    <h2>Games</h2>
+    <div class="tbl"><table id="games"></table></div>
+  </section>
+
+  <section>
+    <h2>Add a link card</h2>
+    <div class="row">
+      <input type="text" id="c-title" placeholder="Title">
+      <input type="text" id="c-url" placeholder="https://…" size="28">
+      <input type="text" id="c-emoji" placeholder="🎮" size="3">
+      <select id="c-cat"><option>arcade</option><option>puzzle</option><option>doodle</option></select>
+      <button class="play" id="c-add" style="margin:0">Add</button>
+    </div>
+    <p class="msg" id="c-msg"></p>
+  </section>
+
+  <section>
+    <h2>Change password</h2>
+    <div class="row"><input type="password" id="np" placeholder="New password"><button class="chip" id="setpw">Update</button></div>
+    <p class="msg" id="pw-msg"></p>
+  </section>
+
+  <section>
+    <h2>Danger zone</h2>
+    <div class="row">
+      <button class="play danger" id="reset-scores" style="margin:0">Reset all high scores</button>
+      <button class="chip" id="reset-settings">Reset admin settings</button>
+    </div>
+  </section>
+</main>
+
+<script src="games.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

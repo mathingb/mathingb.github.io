@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Popcorn</title>
+<script>try{if(localStorage.getItem('popcorn-shutdown')==='1'||sessionStorage.getItem('popcorn-in')!=='1')location.replace('index.html')}catch(e){location.replace('index.html')}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="lobby">
+  <a class="logo" href="#" id="home" aria-label="Popcorn">
+    <span style="color:#4285f4">P</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">p</span><span style="color:#4285f4">c</span><span style="color:#34a853">o</span><span style="color:#ea4335">r</span><span style="color:#fbbc05">n</span>
+  </a>
+  <div class="searchbox"><span>🔍</span><input id="search" type="search" placeholder="Search Popcorn games" autofocus></div>
+  <nav id="cats">
+    <button class="chip active" data-cat="all">All</button>
+    <button class="chip" data-cat="arcade">Arcade</button>
+    <button class="chip" data-cat="puzzle">Puzzle</button>
+    <button class="chip" data-cat="doodle">Doodles</button>
+  </nav>
+  <div id="grid" class="grid"></div>
+  <p class="foot">Free games · no downloads · scores saved on this device · <a href="#" id="logout">Log out</a></p>
+</main>
+
+<main id="stage" hidden>
+  <div class="bar">
+    <button id="back" class="chip">← Back</button>
+    <h2 id="gtitle"></h2>
+    <div class="scores">Score <b id="score">0</b> · Best <b id="best">0</b></div>
+  </div>
+  <div id="howto" class="howto"></div>
+  <div class="canvas-wrap"><canvas id="cv" width="480" height="480"></canvas><div id="memory" hidden></div><iframe id="frame" title="game" hidden allow="fullscreen; gamepad; autoplay" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-forms"></iframe></div>
+  <p id="credit" class="howto" hidden></p>
+  <button id="restart" class="play">Restart</button>
+</main>
+
+<script src="games.js"></script>
+<script src="app.js"></script>
+<script>document.getElementById("logout").onclick=function(e){e.preventDefault();sessionStorage.removeItem("popcorn-in");location.href="index.html"}</script>
+</body>
+</html>

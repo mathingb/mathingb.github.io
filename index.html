@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Blitz</title>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--fg:#1f2937;--mut:#6b7280;--acc:#2563eb;--ok:#16a34a;--bad:#dc2626;--line:#e5e7eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
+.brand{font-weight:800;font-size:1.25rem;color:var(--acc)}
+.login{background:none;border:1px solid var(--line);border-radius:8px;padding:7px 16px;font:inherit;cursor:pointer;color:var(--fg)}
+.login:hover{background:#fff}
+main{max-width:520px;margin:2vh auto;padding:0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 4px 18px rgba(0,0,0,.05);text-align:center}
+h1{margin:0 0 6px}p.sub{color:var(--mut);margin:0 0 18px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.mode{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font:inherit;cursor:pointer}
+.mode.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 30px;font:inherit;font-weight:600;cursor:pointer;margin-top:8px}
+.btn:hover{filter:brightness(1.08)}
+.hud{display:flex;justify-content:space-between;color:var(--mut);font-size:.95rem;margin-bottom:6px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .2s linear}
+.q{font-size:3rem;font-weight:800;letter-spacing:1px;margin:10px 0 16px}
+#ans{width:180px;font:700 1.8rem system-ui;text-align:center;padding:8px;border:2px solid var(--line);border-radius:10px;outline:none}
+#ans:focus{border-color:var(--acc)}
+#ans.ok{border-color:var(--ok);background:#f0fdf4}#ans.bad{border-color:var(--bad);background:#fef2f2}
+.fb{min-height:1.5em;margin-top:10px;font-weight:600}
+.stat{display:flex;justify-content:center;gap:28px;margin:16px 0}
+.stat b{display:block;font-size:1.8rem}.stat span{color:var(--mut);font-size:.85rem}
+[hidden]{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;padding:18px}
+.box{background:#fff;border-radius:14px;padding:24px;width:100%;max-width:340px}
+.box h2{margin:0 0 14px}
+.box input{width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.err{color:var(--bad);min-height:1.3em;font-size:.9rem;margin:0 0 6px}
+.corner{position:fixed;left:14px;bottom:14px;background:#fff;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:.8rem;cursor:pointer;opacity:.7}
+.corner:hover{opacity:1;color:var(--fg)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">➕ Math Blitz</div>
+  <button class="login" id="open">Login</button>
+</header>
+
+<button class="corner" id="teacher">Teacher</button>
+
+<main>
+  <div class="card" id="down" hidden>
+    <h1>🔧 Down for maintenance</h1>
+    <p class="sub">We will be back soon. Please check again later.</p>
+  </div>
+  <div class="card" id="start">
+    <h1>Math Blitz</h1>
+    <p class="sub">Answer as many questions as you can in 60 seconds.</p>
+    <div class="modes" id="modes">
+      <button class="mode on" data-m="mix">Mixed</button>
+      <button class="mode" data-m="add">Add</button>
+      <button class="mode" data-m="sub">Subtract</button>
+      <button class="mode" data-m="mul">Multiply</button>
+      <button class="mode" data-m="div">Divide</button>
+    </div>
+    <div class="modes" id="levels">
+      <button class="mode" data-l="1">Easy</button>
+      <button class="mode on" data-l="2">Medium</button>
+      <button class="mode" data-l="3">Hard</button>
+    </div>
+    <div class="stat"><div><b id="best">0</b><span>Best score</span></div></div>
+    <button class="btn" id="go">Start</button>
+  </div>
+
+  <div class="card" id="play" hidden>
+    <div class="hud"><span>Score <b id="score">0</b></span><span>Streak 🔥 <b id="streak">0</b></span><span><b id="time">60</b>s</span></div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="q" id="q"></div>
+    <input id="ans" type="text" inputmode="numeric" autocomplete="off" aria-label="Your answer">
+    <div class="fb" id="fb"></div>
+  </div>
+
+  <div class="card" id="end" hidden>
+    <h1>Time's up!</h1>
+    <div class="stat"><div><b id="e-score">0</b><span>Score</span></div><div><b id="e-right">0</b><span>Correct</span></div><div><b id="e-acc">0%</b><span>Accuracy</span></div></div>
+    <p id="e-best" class="sub"></p>
+    <button class="btn" id="again">Play again</button>
+  </div>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <form class="box" id="form" autocomplete="off">
+    <h2>Log in</h2>
+    <input id="u" placeholder="Username" autocapitalize="off">
+    <input id="p" type="password" placeholder="Password">
+    <p class="err" id="err"></p>
+    <div class="row"><button type="button" class="login" id="cancel">Cancel</button><button class="btn" style="margin:0">Log in</button></div>
+  </form>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let mode = 'mix', level = 2, score = 0, streak = 0, right = 0, total = 0, left = 60, ans, timer;
+const BEST = 'mathblitz-best';
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const getBest = () => { try { return +localStorage.getItem(BEST) || 0; } catch (e) { return 0; } };
+$('best').textContent = getBest();
+
+function question() {
+  const m = mode === 'mix' ? ['add', 'sub', 'mul', 'div'][rnd(0, 3)] : mode;
+  const r = [0, 10, 20, 50][level], mr = [0, 6, 10, 15][level];
+  let a, b, sym;
+  if (m === 'add') { a = rnd(2, r * 2); b = rnd(2, r * 2); ans = a + b; sym = '+'; }
+  else if (m === 'sub') { a = rnd(5, r * 2); b = rnd(1, a); ans = a - b; sym = '−'; }
+  else if (m === 'mul') { a = rnd(2, mr); b = rnd(2, mr); ans = a * b; sym = '×'; }
+  else { b = rnd(2, mr); ans = rnd(2, mr); a = b * ans; sym = '÷'; }
+  $('q').textContent = `${a} ${sym} ${b}`;
+  $('ans').value = ''; $('ans').className = ''; $('ans').focus();
+}
+
+function show(id) { ['start', 'play', 'end'].forEach(s => $(s).hidden = s !== id); }
+
+function start() {
+  score = streak = right = total = 0; left = 60;
+  $('score').textContent = 0; $('streak').textContent = 0; $('time').textContent = 60; $('fill').style.width = '100%'; $('fb').textContent = '';
+  show('play'); question();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    left--; $('time').textContent = left; $('fill').style.width = (left / 60 * 100) + '%';
+    if (left <= 0) finish();
+  }, 1000);
+}
+
+function finish() {
+  clearInterval(timer);
+  const b = getBest(), isNew = score > b;
+  if (isNew) { try { localStorage.setItem(BEST, score); } catch (e) {} }
+  $('e-score').textContent = score; $('e-right').textContent = right;
+  $('e-acc').textContent = total ? Math.round(right / total * 100) + '%' : '–';
+  $('e-best').textContent = isNew ? '🎉 New best score!' : `Best: ${b}`;
+  $('best').textContent = Math.max(b, score);
+  show('end');
+}
+
+function submit() {
+  const v = $('ans').value.trim(); if (v === '') return;
+  total++;
+  if (Number(v) === ans) {
+    right++; streak++; score += 10 + Math.min(streak - 1, 10) * 2;
+    $('ans').className = 'ok'; $('fb').textContent = '✔ Correct'; $('fb').style.color = 'var(--ok)';
+    $('score').textContent = score; $('streak').textContent = streak;
+    setTimeout(question, 150);
+  } else {
+    streak = 0; $('streak').textContent = 0;
+    $('ans').className = 'bad'; $('fb').textContent = `✘ ${ans}`; $('fb').style.color = 'var(--bad)';
+    setTimeout(question, 700);
+  }
+}
+
+$('ans').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+$('go').onclick = start; $('again').onclick = () => show('start');
+$('modes').onclick = e => { if (!e.target.dataset.m) return; mode = e.target.dataset.m; [...$('modes').children].forEach(b => b.classList.toggle('on', b === e.target)); };
+$('levels').onclick = e => { if (!e.target.dataset.l) return; level = +e.target.dataset.l; [...$('levels').children].forEach(b => b.classList.toggle('on', b === e.target)); };
+
+// login
+let down = false;
+try { down = localStorage.getItem('popcorn-shutdown') === '1'; } catch (e) {}
+if (down) { ['start', 'play', 'end'].forEach(s => $(s).hidden = true); $('down').hidden = false; }
+const openM = () => { $('modal').hidden = false; $('err').textContent = ''; $('u').value = $('p').value = ''; $('u').focus(); };
+$('open').onclick = openM; $('teacher').onclick = openM; $('cancel').onclick = () => $('modal').hidden = true;
+$('modal').onclick = e => { if (e.target === $('modal')) $('modal').hidden = true; };
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const u = $('u').value, p = $('p').value;
+  if (u === 'game' && p === 'game' && !down) {
+    try { sessionStorage.setItem('popcorn-in', '1'); } catch (x) {}
+    location.href = 'games.html';
+  } else if (u === 'admin' && p === 'admin') {
+    try { sessionStorage.setItem('popcorn-in', '1'); sessionStorage.setItem('popcorn-admin-in', '1'); } catch (x) {}
+    location.href = 'admin.html';
+  } else $('err').textContent = (u === 'game' && p === 'game') ? 'The site is currently offline.' : 'Wrong username or password.';
+};
+</script>
+</body>
+</html>
