@@ -3,42 +3,42 @@
 // ---------- Slide Circuit: drifting ----------
 GAMES.push({
   id: 'slidecircuit', title: 'Slide Circuit', cat: 'arcade', emoji: '🏎️', color: '#c62828',
-  howto: 'The car drives itself. ← → steer, hold Space (or touch the bottom) to slide. Long slides on the road score big. Each lap adds time.',
+  howto: 'The car drives itself. ← → steer, hold Space (or touch the bottom) to slide. Long slides on the road score big. Each lap adds 8 seconds.',
   start: canvasGame(a => {
     const { g, W, H } = a, N = 480, ph = rand(0, 6), pts = [];
     for (let i = 0; i < N; i++) { const t = i / N * Math.PI * 2, r = 1 + .22 * Math.sin(2 * t + ph) + .13 * Math.cos(3 * t); pts.push([Math.cos(t) * r * 640, Math.sin(t) * r * 470]); }
     const c = { x: pts[0][0], y: pts[0][1], a: Math.PI / 2, vx: 0, vy: 0 }, skid = [];
     let near = 0, prog = 0, laps = 0, time = 60 * 60, drift = 0, combo = 0, total = 0, off = false, msg = '', mt = 0;
-    const score = () => total / 10 + laps * 150;
+    const score = () => total / 2 + laps * 40;
     return {
       update() {
         if (--time <= 0) return a.end(score());
         let best = 1e9, bi = near; for (let k = -25; k <= 25; k++) { const i = (near + k + N) % N, d = (pts[i][0] - c.x) ** 2 + (pts[i][1] - c.y) ** 2; if (d < best) { best = d; bi = i; } }
         let step = bi - near; if (step > N / 2) step -= N; if (step < -N / 2) step += N; prog += step; near = bi;
-        if (prog >= N) { prog -= N; laps++; time += 20 * 60; msg = 'Lap ' + laps + '! +20s'; mt = 90; }
-        off = Math.sqrt(best) > 58;
+        if (prog >= N) { prog -= N; laps++; time += 8 * 60; msg = 'Lap ' + laps + '! +8s'; mt = 90; }
+        off = Math.sqrt(best) > 72;
         const fx = Math.cos(c.a), fy = Math.sin(c.a); let vf = c.vx * fx + c.vy * fy, vr = -c.vx * fy + c.vy * fx;
         const hand = a.keys.has(' ') || a.held && a.my > H * .7 && a.mx > W / 3 && a.mx < W * 2 / 3;
         vf = Math.min(off ? 3 : 7.2, vf + (off ? .05 : .13)) * (hand ? .992 : .997); vr *= 1 - (hand ? .025 : .14) * (off ? 2 : 1);
         c.a += ((a.right ? 1 : 0) - (a.left ? 1 : 0)) * .055 * clamp(Math.abs(vf) / 3, 0, 1) * (hand ? 1.25 : 1);
         c.vx = fx * vf - fy * vr; c.vy = fy * vf + fx * vr; c.x += c.vx; c.y += c.vy;
         const slip = Math.abs(vr);
-        if (slip > 1.1 && !off) { combo = Math.min(8, combo + .01); drift += slip * combo; skid.push([c.x - fx * 12, c.y - fy * 12]); if (skid.length > 700) skid.shift(); }
-        else if (drift && (slip < .5 || off)) { if (off) { msg = 'Off the road, slide lost'; mt = 60; } else { total += drift; msg = '+' + Math.round(drift / 10); mt = 60; } drift = 0; combo = 1; }
-        if (!combo) combo = 1; mt--; a.score(score() + (drift / 10));
+        if (hand && slip > .6 && !off) { combo = Math.min(8, combo + .015); drift += slip * combo; skid.push([c.x - fx * 12, c.y - fy * 12]); if (skid.length > 700) skid.shift(); }
+        else if (drift && (slip < .3 || off || !hand)) { if (off) { msg = 'Off the road, slide lost'; mt = 60; } else { total += drift; msg = '+' + Math.round(drift / 2); mt = 60; } drift = 0; combo = 1; }
+        if (!combo) combo = 1; mt--; a.score(score() + drift / 2);
       },
       draw() {
         g.fillStyle = '#4caf50'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2 - c.x, H / 2 - c.y);
         for (let i = 0; i < 70; i++) { const x = ((i * 397) % 1800) - 900, y = ((i * 263) % 1300) - 650; a.circle(x, y, 14, '#388e3c'); }
         const path = () => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); };
-        g.lineJoin = 'round'; path(); g.lineWidth = 130; g.strokeStyle = '#eee'; g.stroke(); g.setLineDash([22, 22]); g.strokeStyle = '#e53935'; g.stroke(); g.setLineDash([]);
-        path(); g.lineWidth = 116; g.strokeStyle = '#555b66'; g.stroke(); g.setLineDash([26, 30]); g.lineWidth = 3; g.strokeStyle = '#cfd3da'; g.stroke(); g.setLineDash([]);
-        const [sx, sy] = pts[0]; for (let i = 0; i < 8; i++) a.rect(sx - 58 + i * 14.5, sy - 6 + (i % 2) * 6, 14.5, 6, i % 2 ? '#111' : '#fff');
+        g.lineJoin = 'round'; path(); g.lineWidth = 158; g.strokeStyle = '#eee'; g.stroke(); g.setLineDash([22, 22]); g.strokeStyle = '#e53935'; g.stroke(); g.setLineDash([]);
+        path(); g.lineWidth = 144; g.strokeStyle = '#555b66'; g.stroke(); g.setLineDash([26, 30]); g.lineWidth = 3; g.strokeStyle = '#cfd3da'; g.stroke(); g.setLineDash([]);
+        const [sx, sy] = pts[0]; for (let i = 0; i < 8; i++) a.rect(sx - 72 + i * 18, sy - 6 + (i % 2) * 6, 18, 6, i % 2 ? '#111' : '#fff');
         g.fillStyle = 'rgba(20,20,20,.35)'; skid.forEach(([x, y]) => g.fillRect(x - 2, y - 2, 4, 4));
         g.translate(c.x, c.y); g.rotate(c.a); a.rect(-18, -11, 36, 22, '#d32f2f'); a.rect(2, -8, 10, 16, '#90caf9'); a.rect(-16, -9, 6, 18, '#b71c1c'); a.rect(-14, -14, 8, 4, '#111'); a.rect(-14, 10, 8, 4, '#111'); a.rect(8, -14, 8, 4, '#111'); a.rect(8, 10, 8, 4, '#111');
         g.restore();
         a.text('⏱ ' + Math.ceil(time / 60), 14, 22, 18, time < 600 ? '#ffeb3b' : '#fff'); a.text('Lap ' + (laps + 1), W - 14, 22, 18, '#fff', 'right');
-        if (drift) a.text(`Sliding ×${combo.toFixed(1)}  ${Math.round(drift / 10)}`, W / 2, 60, 20, '#ffeb3b', 'center');
+        if (drift) a.text(`Sliding ×${combo.toFixed(1)}  ${Math.round(drift / 2)}`, W / 2, 60, 20, '#ffeb3b', 'center');
         if (mt > 0) a.text(msg, W / 2, 95, 20, '#fff', 'center');
       }
     };
