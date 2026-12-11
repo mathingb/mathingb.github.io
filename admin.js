@@ -19,7 +19,7 @@ async function init() {
     if (await sha($('pw').value) === localStorage.getItem(PW_KEY)) enter();
     else $('err').textContent = 'Wrong password.';
   };
-  $('login').onclick = go; $('pw').onkeydown = e => e.key === 'Enter' && go();
+  $('login').onclick = go; $('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
 }
 
 function render() {
