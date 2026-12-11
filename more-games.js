@@ -4,7 +4,11 @@
 // make(api) returns {update(), draw(), key?(k), down?(x,y), up?(x,y)}
 const canvasGame = make => ({ cv, g, setScore, over }) => {
   const W = cv.width, H = cv.height, keys = new Set(), touches = new Map();
-  let game, raf, prev = 0, acc = 0, done = false, doneAt = 0, shown = 0;
+  let game, raf, prev = 0, acc = 0, done = false, doneAt = 0, shown = 0, speed = +localStorage.getItem('popcorn-speed') || 1;
+  const SPEEDS = [1, 1.25, 1.5, 2], sb = document.createElement('button'), label = () => { sb.textContent = '⚡ Speed ' + speed + '×'; };
+  sb.className = 'chip'; sb.id = 'speed'; sb.style.marginLeft = '10px'; label();
+  sb.onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; localStorage.setItem('popcorn-speed', speed); label(); sb.blur(); };
+  const rb = document.getElementById('restart'); if (rb) { document.getElementById('speed')?.remove(); rb.after(sb); }
   const touching = f => [...touches.values()].some(f);
   const api = {
     g, W, H, keys, mx: W / 2, my: H / 2, held: false,
@@ -40,14 +44,14 @@ const canvasGame = make => ({ cv, g, setScore, over }) => {
   const loop = t => {
     raf = requestAnimationFrame(loop);
     acc += Math.min(t - (prev || t), 100); prev = t;
-    while (acc >= 1000 / 60) { acc -= 1000 / 60; if (!done) game.update(); }
+    while (acc >= 1000 / 60 / speed) { acc -= 1000 / 60 / speed; if (!done) game.update(); }
     g.save(); game.draw();
     if (done) { api.rect(0, H / 2 - 45, W, 90, 'rgba(0,0,0,.75)'); api.text('Score: ' + shown, W / 2, H / 2 - 14, 26, '#ffd54f', 'center'); api.text('Click or press Enter to play again', W / 2, H / 2 + 20, 16, '#fff', 'center'); }
     g.restore();
   };
   raf = requestAnimationFrame(loop);
   return () => {
-    cancelAnimationFrame(raf); if (game && game.stop) game.stop();
+    cancelAnimationFrame(raf); if (game && game.stop) game.stop(); sb.remove();
     removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', clear);
     cv.removeEventListener('pointerdown', pd); removeEventListener('pointermove', pm); removeEventListener('pointerup', pu); removeEventListener('pointercancel', pu);
   };
@@ -57,7 +61,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---------- Kernel Truck: hill driving ----------
 GAMES.push({
-  id: 'kerneltruck', title: 'Kernel Truck', cat: 'arcade', emoji: '🚚', color: '#f9a825',
+  id: 'kerneltruck', title: 'Kernel Truck', cat: 'driving', emoji: '🚚', color: '#f9a825',
   howto: '→ gas, ← brake. In the air they tilt the truck. Grab fuel cans and coins, and don’t land on your roof.',
   start: canvasGame(a => {
     const { g, W, H } = a, R = 11, L = 46, s1 = rand(0, 6), s2 = rand(0, 6);

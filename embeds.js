@@ -38,5 +38,14 @@
   ["Series of Tubes", "https://seriesoftub.es/", "🌐", "#00838f", "puzzle", "by fjaeckel (MIT)"],
   ["Inkline Town", "https://inkline.typeonce.games", "🏘️", "#9e9e9e", "doodle", "by Sandro Maglione (Apache-2.0)"],
   ["Civis", "https://venerons.github.io/civis/", "🏛️", "#8d6e63", "puzzle", "by Venerons (GPL-3.0)"],
-  ["shapez", "https://shapez.io/", "🏭", "#fb8c00", "puzzle", "by tobspr Games (demo, GPL-3.0)"]
+  ["shapez", "https://shapez.io/", "🏭", "#fb8c00", "puzzle", "by tobspr Games (demo, GPL-3.0)"],
+  ["Racing Game", "https://racing.pmnd.rs/", "🏎️", "#d32f2f", "driving", "by Poimandres (MIT). Signing in is optional, just skip it"],
+  ["Hue Jumper", "https://killedbyapixel.github.io/HueJumper2k/", "🌈", "#e91e63", "driving", "by Frank Force (GPL-3.0)"],
+  ["DR1V3N WILD", "https://killedbyapixel.github.io/Drive13K/", "🌴", "#ff6f00", "driving", "by Frank Force (js13k)"],
+  ["Starter Racing", "https://mrdoob.github.io/Starter-Kit-Racing/", "🏁", "#37474f", "driving", "by mrdoob (MIT)"],
+  ["Desert Drive", "https://ertugrulcetin.github.io/racing-game-cljs/", "🏜️", "#6a1b9a", "driving", "by Ertuğrul Çetin"],
+  ["Fake Racer", "https://johnatas-henrique.github.io/fake-racer/", "🚗", "#c62828", "driving", "by Johnatas Henrique. Press Enter to start"],
+  ["Paper World", "https://aadil6971.github.io/PaperWorld/", "🗺️", "#8d6e63", "driving", "by aadil6971"],
+  ["Car Game 3D", "https://ricardogonzalezestrada33.github.io/carGameThreeJS/", "🚓", "#455a64", "driving", "by Ricardo González"],
+  ["Badlands", "https://badlands.vercel.app", "🚙", "#bf360c", "driving", "by Swiderki"]
 ].forEach(([title, embed, emoji, color, cat, credit]) => GAMES.push({ id: 'embed-' + title, title, embed, emoji, color, cat, credit, howto: 'Click the game first so it can receive your keyboard.' }));

@@ -2,7 +2,7 @@
 
 // ---------- Slide Circuit: drifting ----------
 GAMES.push({
-  id: 'slidecircuit', title: 'Slide Circuit', cat: 'arcade', emoji: '🏎️', color: '#c62828',
+  id: 'slidecircuit', title: 'Slide Circuit', cat: 'driving', emoji: '🏎️', color: '#c62828',
   howto: 'The car drives itself. ← → steer, hold Space (or touch the bottom) to slide. Long slides on the road score big. Each lap adds 8 seconds.',
   start: canvasGame(a => {
     const { g, W, H } = a, N = 480, ph = rand(0, 6), pts = [];
