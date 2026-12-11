@@ -61,16 +61,16 @@ GAMES.push({
   howto: '→ gas, ← brake. In the air they tilt the truck. Grab fuel cans and coins, and don’t land on your roof.',
   start: canvasGame(a => {
     const { g, W, H } = a, R = 11, L = 46, s1 = rand(0, 6), s2 = rand(0, 6);
-    const hill = x => { const k = clamp((x - 200) / 2500, 0, 1), f = clamp((x - 150) / 250, 0, 1); return 330 + f * (Math.sin(x / 170 + s1) * (28 + 30 * k) + Math.sin(x / 73 + s2) * (6 + 10 * k)); };
+    const hill = x => { const k = clamp((x - 200) / 1600, 0, 1), f = clamp((x - 150) / 250, 0, 1); return 330 + f * (Math.sin(x / 170 + s1) * (30 + 40 * k) + Math.sin(x / 73 + s2) * (7 + 13 * k) + Math.max(0, Math.sin(x / 45 + s1)) ** 6 * 13 * k); };
     const wheel = x => ({ x, y: hill(x) - R, vx: 0, vy: 0, on: false });
     const b = wheel(90), f = wheel(90 + L), items = new Map();
     let fuel = 100, coins = 0, far = 0, stuck = 0;
-    const item = i => { if (!items.has(i)) items.set(i, { x: 400 + i * 150, fuel: i % 5 === 4, got: false }); return items.get(i); };
+    const item = i => { if (!items.has(i)) items.set(i, { x: 400 + i * 150, fuel: i % 8 === 7, got: false }); return items.get(i); };
     const score = () => far / 10 + coins * 10;
     return {
       update() {
         const gas = fuel > 0 ? (a.right ? 1 : 0) - (a.left ? 1 : 0) : 0;
-        if (gas) fuel = Math.max(0, fuel - .07); else fuel = Math.max(0, fuel - .015);
+        if (gas) fuel = Math.max(0, fuel - .2); else fuel = Math.max(0, fuel - .03);
         for (const w of [b, f]) {
           w.vy += .25; w.x += w.vx; w.y += w.vy; w.on = false;
           const gy = hill(w.x) - R;
@@ -92,7 +92,7 @@ GAMES.push({
         far = Math.max(far, x - 113);
         for (let i = Math.max(0, Math.floor((x - 500) / 150)); i < (x + 100) / 150; i++) {
           const it = item(i);
-          if (!it.got && Math.hypot(it.x - x, hill(it.x) - 28 - y) < 40) { it.got = true; if (it.fuel) fuel = Math.min(100, fuel + 45); else coins++; }
+          if (!it.got && Math.hypot(it.x - x, hill(it.x) - 28 - y) < 40) { it.got = true; if (it.fuel) fuel = Math.min(100, fuel + Math.max(24, 42 - it.x / 1000)); else coins++; }
         }
         a.score(score());
         const hx = x + dy * 30, hy = y - dx * 30;
@@ -130,7 +130,7 @@ GAMES.push({
   howto: 'Hold the mouse, a finger or Space to grab the nearest lantern. Let go to fly. Don’t fall!',
   start: canvasGame(a => {
     const { g, W, H } = a, hooks = [{ x: 150, y: 110 }];
-    const hook = i => { while (hooks.length <= i) { const p = hooks[hooks.length - 1], k = Math.min(1, hooks.length / 40); hooks.push({ x: p.x + rand(125, 160 + 45 * k), y: rand(70, 150) }); } return hooks[i]; };
+    const hook = i => { while (hooks.length <= i) { const p = hooks[hooks.length - 1], k = Math.min(1, hooks.length / 25); hooks.push({ x: p.x + rand(135 + 25 * k, 170 + 50 * k), y: rand(70, 150) }); } return hooks[i]; };
     const p = { x: 60, y: 210, vx: 0, vy: 0 }, trail = [];
     let rope = null, started = false, wasHeld = false, far = 0;
     const grab = () => {
@@ -146,7 +146,7 @@ GAMES.push({
         if (held && !wasHeld && !rope) grab();
         if (!held && started) rope = null;
         wasHeld = held;
-        p.vy += .22; p.x += p.vx; p.y += p.vy;
+        p.vy += .245; p.x += p.vx; p.y += p.vy;
         if (rope) {
           rope.len = Math.max(60, rope.len - .25);
           const dx = p.x - rope.h.x, dy = p.y - rope.h.y, d = Math.hypot(dx, dy) || 1;
@@ -183,11 +183,11 @@ GAMES.push({
     path.push([12, 7]); const onPath = new Set(path.map(p => p.join()));
     const at = d => { const i = clamp(Math.floor(d), 0, path.length - 2), t = d - i, p = path[i], q = path[i + 1]; return [(p[0] + (q[0] - p[0]) * t + .5) * C, (p[1] + (q[1] - p[1]) * t + .5) * C]; };
     const KINDS = [{ n: 'Pea', cost: 50, r: 105, rate: 28, dmg: 10, c: '#7cb342' }, { n: 'Boom', cost: 90, r: 90, rate: 75, dmg: 20, c: '#e64a19', splash: 52 }, { n: 'Frost', cost: 70, r: 95, rate: 45, dmg: 4, c: '#4fc3f7', slow: 1 }];
-    let kind = 0, coins = 160, lives = 12, wave = 0, kills = 0, queue = [], gap = 0, rest = 300, msg = 'Place your first plants!'; const plants = [], bugs = [], shots = [], pops = [];
+    let kind = 0, coins = 150, lives = 8, wave = 0, kills = 0, queue = [], gap = 0, rest = 300, msg = 'Place your first plants!'; const plants = [], bugs = [], shots = [], pops = [];
     const score = () => kills * 5 + Math.max(0, wave - 1) * 25, upCost = p => Math.round(KINDS[p.k].cost * .8 * p.lv);
     const nextWave = () => {
-      wave++; msg = 'Wave ' + wave; const hp = 26 * Math.pow(1.2, wave - 1);
-      for (let i = 0; i < 6 + wave * 2; i++) { const fast = wave > 2 && i % 4 === 3; queue.push({ d: 0, hp: hp * (fast ? .6 : 1), sp: fast ? .042 : .024, r: fast ? 8 : 11, c: fast ? '#ab47bc' : '#5d4037', pay: 7 }); }
+      wave++; msg = 'Wave ' + wave; const hp = 28 * Math.pow(1.25, wave - 1);
+      for (let i = 0; i < 6 + Math.floor(wave * 2.5); i++) { const fast = wave > 1 && i % 3 === 2; queue.push({ d: 0, hp: hp * (fast ? .6 : 1), sp: fast ? .042 : .024, r: fast ? 8 : 11, c: fast ? '#ab47bc' : '#5d4037', pay: 6 }); }
       if (wave % 5 === 0) queue.push({ d: 0, hp: hp * 10, sp: .015, r: 18, c: '#b71c1c', pay: 80, boss: 1 });
       queue.forEach(b => { b.max = b.hp; b.slow = 0; });
     };
@@ -203,8 +203,8 @@ GAMES.push({
         coins -= KINDS[kind].cost; plants.push({ cx, cy, x: (cx + .5) * C, y: (cy + .5) * C, k: kind, lv: 1, cd: 0 });
       },
       update() {
-        if (queue.length) { if (--gap <= 0) { bugs.push(queue.shift()); gap = 38; } }
-        else if (!bugs.length && --rest <= 0) { nextWave(); rest = 240; }
+        if (queue.length) { if (--gap <= 0) { bugs.push(queue.shift()); gap = Math.max(20, 38 - wave); } }
+        else if (!bugs.length && --rest <= 0) { nextWave(); rest = 150; }
         for (const b of bugs) { b.d += b.sp * (b.slow > 0 ? .5 : 1); b.slow--; if (b.d >= path.length - 1.2) { lives -= b.boss ? 5 : 1; b.hp = 0; b.gone = true; } }
         for (const p of plants) {
           if (--p.cd > 0) continue; const k = KINDS[p.k]; let best = null;
@@ -240,11 +240,11 @@ GAMES.push({
 // ---------- Lantern Cave: platformer ----------
 // p: platforms [col,row,width]  s: spikes  g: gems  j: spring pads  b: start  d: door   (20x18 tiles of 24px)
 const CAVE = [
-  { p: [[0, 17, 20], [4, 14, 4], [10, 12, 4], [15, 9, 4], [8, 7, 5], [2, 5, 4]], s: [], g: [[5, 13], [11, 11], [16, 8], [10, 6]], j: [], b: [1, 16], d: [2, 4] },
-  { p: [[0, 17, 6], [9, 17, 4], [16, 17, 4], [12, 14, 3], [6, 12, 4], [1, 10, 3], [6, 7, 8], [16, 5, 4]], s: [[11, 16], [10, 6]], g: [[9, 16], [13, 13], [2, 9], [12, 6], [18, 16]], j: [], b: [1, 16], d: [18, 4] },
-  { p: [[0, 17, 20], [12, 10, 4], [17, 13, 3], [6, 9, 3], [0, 6, 5], [8, 4, 4], [14, 3, 6]], s: [[5, 16], [6, 16], [7, 16], [15, 16]], g: [[14, 9], [18, 12], [1, 5], [9, 3], [3, 16]], j: [[10, 16]], b: [1, 16], d: [18, 2] },
-  { p: [[0, 17, 3], [17, 17, 3], [5, 15, 1], [8, 13, 1], [11, 15, 1], [15, 15, 1], [14, 13, 1], [17, 11, 3], [12, 9, 2], [8, 9, 2], [3, 8, 3], [0, 5, 2], [5, 4, 6]], s: [[7, 3]], g: [[8, 12], [14, 12], [19, 10], [12, 8], [4, 7], [0, 4], [18, 16]], j: [], b: [1, 16], d: [10, 3] },
-  { p: [[0, 17, 20], [14, 10, 4], [9, 11, 3], [4, 11, 3], [0, 9, 2], [3, 3, 4], [9, 4, 3], [14, 3, 6]], s: [[4, 16], [5, 16], [10, 16], [11, 16], [16, 2]], g: [[16, 9], [10, 10], [5, 10], [10, 3], [7, 16], [15, 16]], j: [[19, 16], [0, 8]], b: [1, 16], d: [18, 2] }
+  { p: [[0, 17, 20], [4, 14, 4], [10, 12, 4], [15, 9, 4], [8, 7, 5], [2, 5, 4]], s: [[7, 16], [8, 16], [12, 16], [9, 6]], g: [[5, 13], [11, 11], [16, 8], [10, 6]], j: [], b: [1, 16], d: [2, 4] },
+  { p: [[0, 17, 6], [9, 17, 4], [16, 17, 4], [12, 14, 3], [6, 12, 4], [1, 10, 3], [6, 7, 8], [16, 5, 4]], s: [[11, 16], [8, 6], [10, 6], [2, 16]], g: [[9, 16], [13, 13], [2, 9], [12, 6], [18, 16]], j: [], b: [1, 16], d: [18, 4] },
+  { p: [[0, 17, 20], [12, 10, 4], [17, 13, 3], [6, 9, 3], [0, 6, 5], [8, 4, 4], [14, 3, 6]], s: [[5, 16], [6, 16], [7, 16], [12, 16], [15, 16], [13, 9], [10, 3], [16, 2]], g: [[14, 9], [18, 12], [1, 5], [9, 3], [3, 16]], j: [[10, 16]], b: [1, 16], d: [18, 2] },
+  { p: [[0, 17, 3], [17, 17, 3], [5, 15, 1], [8, 13, 1], [11, 15, 1], [15, 15, 1], [14, 13, 1], [17, 11, 3], [12, 9, 2], [8, 9, 2], [3, 8, 3], [0, 5, 2], [5, 4, 6]], s: [[7, 3], [9, 3], [4, 7], [18, 10]], g: [[8, 12], [14, 12], [19, 10], [12, 8], [3, 7], [0, 4], [18, 16]], j: [], b: [1, 16], d: [10, 3] },
+  { p: [[0, 17, 20], [14, 10, 4], [9, 11, 3], [4, 11, 3], [0, 9, 2], [3, 3, 4], [9, 4, 3], [14, 3, 6]], s: [[4, 16], [5, 16], [9, 16], [10, 16], [11, 16], [13, 16], [5, 2], [16, 2]], g: [[16, 9], [10, 10], [5, 10], [10, 3], [7, 16], [15, 16]], j: [[19, 16], [0, 8]], b: [1, 16], d: [18, 2] }
 ];
 const caveSolid = (L, x, y) => x < 0 || x > 19 || L.p.some(([a, b, w]) => y === b && x >= a && x < a + w);
 // One physics step. Player box is 16x20. Returns 'dead', 'door' or undefined.
@@ -266,7 +266,7 @@ function caveStep(L, p, left, right, jump) {
 const caveStart = L => ({ x: L.b[0] * 24 + 4, y: L.b[1] * 24 + 4, vy: 0, on: true, mask: 0 });
 GAMES.push({
   id: 'lanterncave', title: 'Lantern Cave', cat: 'arcade', emoji: '🏮', color: '#4527a0',
-  howto: '← → to run, ↑ or Space to jump. Collect every gem to open the door. 5 levels, and falls cost points.',
+  howto: '← → to run, ↑ or Space to jump. Collect every gem to open the door. 5 levels, 10 lives, and dying drops your gems.',
   start: canvasGame(a => {
     const { g, W, H } = a; let lv = 0, L = CAVE[0], p = caveStart(L), falls = 0, banked = 0, t = 0, face = 1;
     const gems = () => L.g.filter((_, i) => p.mask >> i & 1).length, score = () => Math.max(0, banked + gems() * 10 - falls * 5);
@@ -274,7 +274,7 @@ GAMES.push({
       update() {
         t++; if (a.left) face = -1; if (a.right) face = 1;
         const r = caveStep(L, p, a.left, a.right, a.up);
-        if (r === 'dead') { falls++; const m = p.mask; p = caveStart(L); p.mask = m; }
+        if (r === 'dead') { falls++; p = caveStart(L); if (falls >= 10) return a.end(score()); }
         if (r === 'door') { banked += gems() * 10 + 100; if (++lv === CAVE.length) { lv--; p.mask = 0; return a.end(score() ); } L = CAVE[lv]; p = caveStart(L); }
         a.score(score());
       },
@@ -288,7 +288,7 @@ GAMES.push({
         const cx = p.x + 8, cy = p.y + 10, dark = g.createRadialGradient(cx, cy, 50, cx, cy, 230); dark.addColorStop(0, 'rgba(8,5,20,0)'); dark.addColorStop(1, 'rgba(8,5,20,.68)'); g.fillStyle = dark; g.fillRect(0, 0, W, 432);
         L.g.forEach(([x, y], i) => { if (p.mask >> i & 1) return; const gx = x * 24 + 12, gy = y * 24 + 12 + Math.sin(t / 15 + i) * 2; a.circle(gx, gy, 13, 'rgba(77,208,225,.2)'); g.fillStyle = '#4dd0e1'; g.beginPath(); g.moveTo(gx, gy - 8); g.lineTo(gx + 6, gy); g.lineTo(gx, gy + 8); g.lineTo(gx - 6, gy); g.fill(); });
         a.rect(p.x + 2, p.y + 5, 12, 15, '#ff8a65'); a.rect(p.x, p.y, 16, 6, '#ffcc80'); a.circle(cx + face * 3, p.y + 10, 2, '#222'); a.circle(cx + face * 11, p.y + 11, 4, '#fff176');
-        a.rect(0, 432, W, 48, '#0f0b20'); a.text(`Level ${lv + 1}/5`, 14, 456); a.text(`💎 ${gems()}/${L.g.length}`, W / 2, 456, 16, '#80deea', 'center'); a.text('Falls ' + falls, W - 14, 456, 16, '#ef9a9a', 'right');
+        a.rect(0, 432, W, 48, '#0f0b20'); a.text(`Level ${lv + 1}/5`, 14, 456); a.text(`💎 ${gems()}/${L.g.length}`, W / 2, 456, 16, '#80deea', 'center'); a.text('❤️ ' + (10 - falls), W - 14, 456, 16, '#ef9a9a', 'right');
       }
     };
   })
@@ -300,11 +300,11 @@ GAMES.push({
   howto: 'Click the bucket to pop kernels, then buy helpers that pop for you. Your stand saves itself on this device.',
   start({ memory, setScore }) {
     const KEY = 'popplay-popcornstand', BEST = 'popplay-best-popcornstand';
-    const SHOP = [['🥄', 'Bigger scoop', 15, 0], ['🔥', 'Hot plate', 25, .5], ['🧑‍🍳', 'Popper', 120, 3], ['🛒', 'Street cart', 700, 14], ['🎬', 'Movie theater', 4500, 70], ['🏭', 'Corn factory', 30000, 380], ['🌽', 'Moon farm', 220000, 2200]];
+    const SHOP = [['🥄', 'Bigger scoop', 15, 0], ['🔥', 'Hot plate', 40, .5], ['🧑‍🍳', 'Popper', 250, 3], ['🛒', 'Street cart', 1800, 14], ['🎬', 'Movie theater', 14000, 70], ['🏭', 'Corn factory', 110000, 380], ['🌽', 'Moon farm', 900000, 2200]];
     const fresh = () => ({ n: 0, total: 0, own: SHOP.map(() => 0), t: Date.now() });
     let s = fresh(); try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.own.length === SHOP.length) s = o; } catch {}
     const fmt = n => n < 1000 ? String(Math.floor(n)) : n < 1e6 ? (n / 1e3).toFixed(1) + 'K' : n < 1e9 ? (n / 1e6).toFixed(2) + 'M' : (n / 1e9).toFixed(2) + 'B';
-    const rate = () => SHOP.reduce((t, x, i) => t + x[3] * s.own[i], 0), click = () => 1 + s.own[0] + rate() * .03, cost = i => Math.ceil(SHOP[i][2] * Math.pow(i ? 1.15 : 1.5, s.own[i]));
+    const rate = () => SHOP.reduce((t, x, i) => t + x[3] * s.own[i], 0), click = () => 1 + s.own[0] + rate() * .03, cost = i => Math.ceil(SHOP[i][2] * Math.pow(i ? 1.18 : 1.6, s.own[i]));
     const add = n => { s.n += n; s.total += n; };
     const away = Math.min(7200, Math.max(0, (Date.now() - s.t) / 1000)) * rate(); add(away);
     const save = () => { s.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(s)); const t = Math.floor(s.total); if (t > (+localStorage.getItem(BEST) || 0)) localStorage.setItem(BEST, t); } catch {} };
@@ -337,13 +337,13 @@ GAMES.push({
       update() {
         sparks = sparks.filter(s => (s.x += s.vx, s.y += s.vy, --s.t > 0));
         if (wait > 0) { if (--wait === 0) msg = ''; return; }
-        R = Math.max(95, R - .045);
+        R = Math.max(95, R - .07);
         bots.forEach((b, i) => {
           const o = bots[1 - i], K = a.keys; let x = 0, y = 0;
           if (i === 0) { x = K.has('d') - K.has('a'); y = K.has('s') - K.has('w'); if (a.held) { x = a.mx - b.x; y = a.my - b.y; } }
           else if (human) { x = K.has('arrowright') - K.has('arrowleft'); y = K.has('arrowdown') - K.has('arrowup'); }
-          else { const r = Math.hypot(b.x - CX, b.y - CY); if (r > R * .68) { x = CX - b.x; y = CY - b.y; } else { x = o.x + o.vx * 8 - b.x; y = o.y + o.vy * 8 - b.y; if (Math.hypot(x, y) < 110 && Math.random() < .025) dash(b); } }
-          const n = Math.hypot(x, y), f = i && !human ? .13 : .16; if (n > 0) { b.vx += x / n * f; b.vy += y / n * f; b.a = Math.atan2(y, x); }
+          else { const r = Math.hypot(b.x - CX, b.y - CY); if (r > R * .68) { x = CX - b.x; y = CY - b.y; } else { x = o.x + o.vx * 8 - b.x; y = o.y + o.vy * 8 - b.y; if (Math.hypot(x, y) < 110 && Math.random() < .06) dash(b); } }
+          const n = Math.hypot(x, y), f = i && !human ? .168 : .16; if (n > 0) { b.vx += x / n * f; b.vy += y / n * f; b.a = Math.atan2(y, x); }
           b.vx *= .97; b.vy *= .97; b.x += b.vx; b.y += b.vy; b.cd--;
         });
         const [p, q] = bots, dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
@@ -368,7 +368,7 @@ GAMES.push({
   id: 'starsweeper', title: 'Star Sweeper', cat: 'arcade', emoji: '🛸', color: '#00695c',
   howto: 'Move with WASD / arrows, or hold the mouse or a finger. Your ship shoots by itself. Collect dust, then pick upgrades with 1, 2, 3 or a click.',
   start: canvasGame(a => {
-    const { g, W, H } = a, p = { x: W / 2, y: H / 2, hp: 5, inv: 0, a: 0 }, st = { rate: 26, dmg: 1, n: 1, sp: 3, pull: 55, orb: 0 };
+    const { g, W, H } = a, p = { x: W / 2, y: H / 2, hp: 4, inv: 0, a: 0 }, st = { rate: 26, dmg: 1, n: 1, sp: 3, pull: 55, orb: 0 };
     let foes = [], shots = [], dust = [], t = 0, cd = 0, xp = 0, need = 6, lvl = 1, kills = 0, pick = null;
     const UPS = [['⚡ Faster shots', () => st.rate = Math.max(7, st.rate * .8)], ['💥 Stronger shots', () => st.dmg += .7], ['🔱 Extra shot', () => st.n++], ['👟 Faster ship', () => st.sp += .5], ['🧲 Dust magnet', () => st.pull += 45], ['❤️ Repair', () => p.hp = Math.min(7, p.hp + 2)], ['🪐 Orbiting moon', () => st.orb++]];
     const choose = i => { if (pick && pick[i]) { pick[i][1](); pick = null; } }, score = () => kills * 5 + t / 60;
@@ -381,7 +381,7 @@ GAMES.push({
         if (a.held && Math.hypot(a.mx - p.x, a.my - p.y) > 6) { x = a.mx - p.x; y = a.my - p.y; }
         const n = Math.hypot(x, y); if (n) { p.x = clamp(p.x + x / n * st.sp, 12, W - 12); p.y = clamp(p.y + y / n * st.sp, 12, H - 12); }
         const min = t / 3600;
-        if (Math.random() < .018 + min * .03 && foes.length < 120) { const e = Math.random() * 4 | 0, r = rand(0, W), big = Math.random() < min * .12, fast = !big && Math.random() < .2 + min * .05; foes.push({ x: e === 0 ? -20 : e === 1 ? W + 20 : r, y: e === 2 ? -20 : e === 3 ? H + 20 : r, r: big ? 22 : fast ? 8 : 12, hp: (big ? 12 : fast ? 1 : 2) * (1 + min * .8), sp: big ? .7 : fast ? 2 : 1.1 + min * .1, c: big ? '#8e24aa' : fast ? '#ffa726' : '#ef5350', w: rand(0, 6) }); }
+        if (Math.random() < .028 + min * .045 && foes.length < 120) { const e = Math.random() * 4 | 0, r = rand(0, W), big = Math.random() < min * .2, fast = !big && Math.random() < .2 + min * .05; foes.push({ x: e === 0 ? -20 : e === 1 ? W + 20 : r, y: e === 2 ? -20 : e === 3 ? H + 20 : r, r: big ? 22 : fast ? 8 : 12, hp: (big ? 12 : fast ? 1 : 2) * (1 + min * .8), sp: big ? .9 : fast ? 2.4 : 1.3 + min * .18, c: big ? '#8e24aa' : fast ? '#ffa726' : '#ef5350', w: rand(0, 6) }); }
         let near = null, nd = 260; for (const f of foes) { const d = Math.hypot(f.x - p.x, f.y - p.y); if (d < nd) { nd = d; near = f; } }
         if (near) p.a = Math.atan2(near.y - p.y, near.x - p.x);
         if (--cd <= 0 && near) { cd = st.rate; for (let i = 0; i < st.n; i++) { const r = p.a + (i - (st.n - 1) / 2) * .17; shots.push({ x: p.x, y: p.y, vx: Math.cos(r) * 7, vy: Math.sin(r) * 7 }); } }
@@ -391,7 +391,7 @@ GAMES.push({
         for (const q of dust) { const d = Math.hypot(p.x - q.x, p.y - q.y) || 1; if (d < st.pull) { q.x += (p.x - q.x) / d * 5; q.y += (p.y - q.y) / d * 5; } if (d < 14) { q.gone = true; xp++; } }
         shots = shots.filter(s => !s.gone && s.x > -10 && s.x < W + 10 && s.y > -10 && s.y < H + 10); foes = foes.filter(f => f.hp > 0); dust = dust.filter(q => !q.gone);
         a.score(score()); if (p.hp <= 0) return a.end(score());
-        if (xp >= need) { xp -= need; need = Math.round(need * 1.28 + 2); lvl++; pick = [...UPS].sort(() => Math.random() - .5).slice(0, 3); }
+        if (xp >= need) { xp -= need; need = Math.round(need * 1.33 + 3); lvl++; pick = [...UPS].sort(() => Math.random() - .5).slice(0, 3); }
       },
       draw() {
         a.rect(0, 0, W, H, '#071a1f'); for (let i = 0; i < 60; i++) a.circle((i * 127) % W, (i * 71 + t * .1 * (i % 3 + 1)) % H, i % 5 ? 1 : 2, '#35616b');
@@ -411,16 +411,16 @@ GAMES.push({
   id: 'nightcourier', title: 'Night Courier', cat: 'arcade', emoji: '📦', color: '#283593',
   howto: '← → or A D to steer (or tap the sides). Weave through traffic and grab packages. Close passes earn bonus points.',
   start: canvasGame(a => {
-    const { g, W, H } = a, X0 = 65, LW = 70; let x = W / 2, tilt = 0, sp = 4, dist = 0, boxes = 0, close = 0, next = 60, cars = [], items = [], msg = 0, lastFree = 2;
+    const { g, W, H } = a, X0 = 65, LW = 70; let x = W / 2, tilt = 0, sp = 5.5, dist = 0, boxes = 0, close = 0, next = 60, cars = [], items = [], msg = 0, lastFree = 2;
     const COL = ['#ef5350', '#ffca28', '#66bb6a', '#ab47bc', '#eceff1'], score = () => dist / 60 + boxes * 25 + close * 5, lane = i => X0 + LW * (i + .5);
     const car = (cx, cy, c, lights) => { a.rect(cx - 19, cy - 26, 5, 14, '#111'); a.rect(cx + 14, cy - 26, 5, 14, '#111'); a.rect(cx - 19, cy + 13, 5, 14, '#111'); a.rect(cx + 14, cy + 13, 5, 14, '#111'); g.fillStyle = c; g.beginPath(); g.roundRect(cx - 17, cy - 33, 34, 66, 9); g.fill(); a.rect(cx - 12, cy - 16, 24, 12, '#263238'); a.rect(cx - 12, cy + 12, 24, 8, '#263238'); a.rect(cx - 14, cy + 28, 8, 4, lights); a.rect(cx + 6, cy + 28, 8, 4, lights); };
     return {
       update() {
-        sp = Math.min(10.5, sp + .0016); dist += sp; const s = (a.right ? 1 : 0) - (a.left ? 1 : 0); tilt += (s - tilt) * .2; x = clamp(x + tilt * 5.2, X0 + 19, X0 + LW * 5 - 19);
+        sp = Math.min(12, sp + .003); dist += sp; const s = (a.right ? 1 : 0) - (a.left ? 1 : 0); tilt += (s - tilt) * .2; x = clamp(x + tilt * 5.8, X0 + 19, X0 + LW * 5 - 19);
         if ((next -= sp * .62) <= 0) {
-          lastFree = clamp(lastFree + (Math.random() * 3 | 0) - 1, 0, 4); const n = 1 + (Math.random() < .3 + dist / 60000) + (Math.random() < dist / 90000);
+          lastFree = clamp(lastFree + (Math.random() * 3 | 0) - 1, 0, 4); const n = 1 + (Math.random() < .55 + dist / 30000) + (Math.random() < .1 + dist / 40000);
           [0, 1, 2, 3, 4].filter(i => i !== lastFree).sort(() => Math.random() - .5).slice(0, n).forEach(i => cars.push({ x: lane(i), y: -50, c: COL[Math.random() * 5 | 0] }));
-          if (Math.random() < .4) items.push({ x: lane(lastFree), y: -50 }); next = 165 + sp * 6;
+          if (Math.random() < .4) items.push({ x: lane(lastFree), y: -50 }); next = 172 + sp * 6;
         }
         for (const c of cars) { c.y += sp * .62; const dx = Math.abs(c.x - x), dy = Math.abs(c.y - 390); if (dx < 32 && dy < 62) return a.end(score()); if (!c.p && c.y > 455) { c.p = true; if (dx < 52) { close++; msg = 40; } } }
         for (const i of items) { i.y += sp * .62; if (Math.abs(i.x - x) < 34 && Math.abs(i.y - 390) < 46) { i.got = true; boxes++; } }
@@ -444,7 +444,7 @@ GAMES.push({
   id: 'moonhoops', title: 'Moon Hoops', cat: 'arcade', emoji: '🏀', color: '#ef6c00',
   howto: 'Drag back from anywhere and let go to shoot, like a slingshot. Baskets add time. Make them in a row for more points.',
   start: canvasGame(a => {
-    const { g, W, H } = a, G = .11, R = 13; let time = 45 * 60, pts = 0, made = 0, streak = 0, t = 0, ball, from = null, sx, msg = '', mt = 0, scored;
+    const { g, W, H } = a, G = .11, R = 13; let time = 30 * 60, pts = 0, made = 0, streak = 0, t = 0, ball, from = null, sx, msg = '', mt = 0, scored;
     const hoop = { x: 380, y: 190 }, place = () => { sx = rand(60, 170); ball = { x: sx, y: 400, vx: 0, vy: 0, fly: false, r: 0, t: 0 }; scored = false; }; place();
     const aim = () => { let x = (from.x - a.mx) * .055, y = (from.y - a.my) * .055; const n = Math.hypot(x, y); if (n > 10) { x *= 10 / n; y *= 10 / n; } return [x, y]; };
     return {
@@ -452,11 +452,11 @@ GAMES.push({
       up() { if (!from) return; const [x, y] = aim(); from = null; if (Math.hypot(x, y) > 1.5) Object.assign(ball, { vx: x, vy: y, fly: true }); },
       update() {
         t++; mt--; if (--time <= 0) return a.end(pts);
-        const k = Math.min(1, made / 12); hoop.y = 190 + Math.sin(t / 70) * 70 * k; hoop.x = 380 + Math.sin(t / 95) * 30 * Math.max(0, k - .4);
+        const k = Math.min(1, (made + 3) / 10); hoop.y = 190 + Math.sin(t / 70) * 70 * k; hoop.x = 380 + Math.sin(t / 95) * 30 * Math.max(0, k - .4);
         if (!ball.fly) return; const py = ball.y; ball.vy += G; ball.x += ball.vx; ball.y += ball.vy; ball.r += ball.vx * .05; ball.t++;
         for (const [rx, ry] of [[hoop.x - 26, hoop.y], [hoop.x + 26, hoop.y]]) { const dx = ball.x - rx, dy = ball.y - ry, d = Math.hypot(dx, dy) || 1; if (d < R + 3) { const nx = dx / d, ny = dy / d, v = ball.vx * nx + ball.vy * ny; ball.x = rx + nx * (R + 3); ball.y = ry + ny * (R + 3); if (v < 0) { ball.vx -= 1.6 * v * nx; ball.vy -= 1.6 * v * ny; ball.rim = true; } } }
         const bx = hoop.x + 34; if (ball.y > hoop.y - 72 && ball.y < hoop.y + 12 && Math.abs(ball.x - bx) < R + 4) { const s = ball.x < bx ? -1 : 1; ball.x = bx + s * (R + 4); if (ball.vx * s < 0) ball.vx *= -.65; ball.rim = true; }
-        if (!scored && ball.vy > 0 && py <= hoop.y && ball.y > hoop.y && Math.abs(ball.x - hoop.x) < 23) { scored = true; streak++; made++; const n = 2 + (ball.rim ? 0 : 1) + Math.min(5, streak - 1); pts += n; time = Math.min(60 * 60, time + 180); msg = (ball.rim ? '' : 'Clean! ') + '+' + n; mt = 60; a.score(pts); }
+        if (!scored && ball.vy > 0 && py <= hoop.y && ball.y > hoop.y && Math.abs(ball.x - hoop.x) < 23) { scored = true; streak++; made++; const n = 2 + (ball.rim ? 0 : 1) + Math.min(5, streak - 1); pts += n; time = Math.min(60 * 60, time + 120); msg = (ball.rim ? '' : 'Clean! ') + '+' + n; mt = 60; a.score(pts); }
         if (ball.y > 420 || ball.x < -40 || ball.x > W + 40 || ball.t > 600) { if (!scored) streak = 0; place(); }
       },
       draw() {
@@ -464,7 +464,7 @@ GAMES.push({
         a.rect(0, 416, W, 64, '#9e9e9e'); for (let i = 0; i < 7; i++) { g.fillStyle = '#858585'; g.beginPath(); g.ellipse(30 + i * 73, 440 + i % 3 * 10, 20, 6, 0, 0, 7); g.fill(); }
         a.rect(hoop.x + 36, hoop.y - 20, 6, 440 - hoop.y, '#607d8b'); a.rect(hoop.x + 31, hoop.y - 72, 7, 84, '#eceff1');
         for (let i = 0; i < 5; i++) { a.line(hoop.x - 26 + i * 13, hoop.y, hoop.x - 14 + i * 7, hoop.y + 32, '#cfd8dc', 1.5); } 
-        if (from) { const [vx, vy] = aim(); for (let i = 1; i < 12; i++) { const s = i * 5; a.circle(ball.x + vx * s, ball.y + vy * s + G * s * s / 2, 4 - i * .25, 'rgba(255,255,255,.7)'); } }
+        if (from) { const [vx, vy] = aim(); for (let i = 1; i < 6; i++) { const s = i * 5; a.circle(ball.x + vx * s, ball.y + vy * s + G * s * s / 2, 4 - i * .25, 'rgba(255,255,255,.7)'); } }
         g.save(); g.translate(ball.x, ball.y); g.rotate(ball.r); a.circle(0, 0, R, '#ff8f00'); a.line(-R, 0, R, 0, '#5d2f00', 1.5); a.line(0, -R, 0, R, '#5d2f00', 1.5); g.restore();
         a.line(hoop.x - 26, hoop.y, hoop.x + 26, hoop.y, '#ff5722', 5);
         a.text('⏱ ' + Math.ceil(time / 60), 14, 24, 18, time < 600 ? '#ef5350' : '#fff'); if (streak > 1) a.text('🔥 ' + streak + ' in a row', W / 2, 24, 16, '#ffcc80', 'center'); if (mt > 0) a.text(msg, hoop.x - 10, hoop.y - 95, 22, '#ffeb3b', 'center');
@@ -479,16 +479,16 @@ GAMES.push({
   id: 'pipetwist', title: 'Pipe Twist', cat: 'puzzle', emoji: '🚰', color: '#00838f',
   howto: 'Click a pipe to turn it. Connect every pipe to the water source in the middle before time runs out.',
   start: canvasGame(a => {
-    const { g, W, H } = a, D = [[0, -1], [1, 0], [0, 1], [-1, 0]]; let lvl = 0, N, cell, wet, time = 70 * 60, pts = 0, won = 0, S, OX, OY = 56;
+    const { g, W, H } = a, D = [[0, -1], [1, 0], [0, 1], [-1, 0]]; let lvl = 0, N, cell, wet, time = 45 * 60, pts = 0, won = 0, S, OX, OY = 56;
     const turn = m => (m << 1 | m >> 3) & 15, idx = (x, y) => y * N + x;
     const flow = () => { const mid = idx(N >> 1, N >> 1); wet = new Set([mid]); const q = [mid]; while (q.length) { const i = q.pop(), x = i % N, y = i / N | 0; D.forEach(([dx, dy], d) => { const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= N || v >= N || !(cell[i] >> d & 1)) return; const j = idx(u, v); if (cell[j] >> (d + 2) % 4 & 1 && !wet.has(j)) { wet.add(j); q.push(j); } }); } };
     const build = () => {
-      lvl++; N = Math.min(8, 3 + lvl); S = Math.floor(410 / N); OX = (W - S * N) / 2; cell = Array(N * N).fill(0); const mid = idx(N >> 1, N >> 1), seen = new Set([mid]), list = [mid];
+      lvl++; N = Math.min(9, 4 + lvl); S = Math.floor(410 / N); OX = (W - S * N) / 2; cell = Array(N * N).fill(0); const mid = idx(N >> 1, N >> 1), seen = new Set([mid]), list = [mid];
       while (seen.size < N * N) { const k = Math.random() < .6 ? list.length - 1 : Math.random() * list.length | 0, i = list[k], x = i % N, y = i / N | 0; const o = [0, 1, 2, 3].filter(d => { const u = x + D[d][0], v = y + D[d][1]; return u >= 0 && v >= 0 && u < N && v < N && !seen.has(idx(u, v)); }); if (!o.length) { list.splice(k, 1); continue; } const d = o[Math.random() * o.length | 0], j = idx(x + D[d][0], y + D[d][1]); cell[i] |= 1 << d; cell[j] |= 1 << (d + 2) % 4; seen.add(j); list.push(j); }
       do { cell = cell.map(m => { for (let n = Math.random() * 4 | 0; n--;) m = turn(m); return m; }); flow(); } while (wet.size === N * N);
     }; build();
     return {
-      down(x, y) { const u = Math.floor((x - OX) / S), v = Math.floor((y - OY) / S); if (won || u < 0 || v < 0 || u >= N || v >= N) return; cell[idx(u, v)] = turn(cell[idx(u, v)]); flow(); if (wet.size === N * N) { won = 70; pts += N * N + Math.floor(time / 120); time = Math.min(120 * 60, time + (20 + N * 5) * 60); a.score(pts); } },
+      down(x, y) { const u = Math.floor((x - OX) / S), v = Math.floor((y - OY) / S); if (won || u < 0 || v < 0 || u >= N || v >= N) return; cell[idx(u, v)] = turn(cell[idx(u, v)]); flow(); if (wet.size === N * N) { won = 70; pts += N * N + Math.floor(time / 120); time = Math.min(120 * 60, time + (10 + N * 4) * 60); a.score(pts); } },
       update() { if (won) { if (--won === 0) build(); return; } if (--time <= 0) a.end(pts); },
       draw() {
         a.rect(0, 0, W, H, '#0e2a33'); const mid = idx(N >> 1, N >> 1);
